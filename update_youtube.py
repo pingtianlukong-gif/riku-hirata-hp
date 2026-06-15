@@ -4,6 +4,8 @@ HP YouTube データ更新スクリプト
 週1回実行して index.html の動画データ・チャンネル統計を最新に更新する
 """
 
+import os
+import sys
 import json
 import re
 import urllib.request
@@ -11,7 +13,17 @@ import urllib.parse
 from datetime import datetime
 from pathlib import Path
 
-API_KEY = "AIzaSyAHj6Lq7_yyNDImIbktpaIFteeK9OuASiI"
+# APIキーは同じフォルダの apikey.txt から読み込む（このファイルはgitに上げない）
+# 環境変数 YOUTUBE_API_KEY があればそちらを優先
+KEY_FILE = Path(__file__).parent / "apikey.txt"
+API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
+if not API_KEY and KEY_FILE.exists():
+    API_KEY = KEY_FILE.read_text(encoding="utf-8").strip()
+if not API_KEY:
+    print("ERROR: APIキーが見つかりません。")
+    print(f"  {KEY_FILE} を作り、その中にYouTube APIキーだけを書いてください。")
+    sys.exit(1)
+
 HTML_PATH = Path(__file__).parent / "index.html"
 BASE_URL = "https://www.googleapis.com/youtube/v3"
 

@@ -1,3 +1,11 @@
 _originals/
 *.DS_Store
 Thumbs.db
+
+# APIキー（絶対にgitに上げない）
+apikey.txt
+
+# Firebase キャッシュ・補助ファイル
+.firebase/
+.agents/
+skills-lock.json
