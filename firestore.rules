@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // サイトの編集内容（テキスト・非表示・アイコン等）
+    // 閲覧: 全員OK（訪問者がページを表示するため）
+    // 書き込み: オーナー本人（Googleログイン）のみ
+    match /site/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'pingtianlukong@gmail.com'
+                   && request.auth.token.email_verified == true;
+    }
+
+    // 応援コメント（ゲストブック）: 閲覧=全員 / 投稿=誰でも(検証付き) / 削除=オーナーのみ
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name','message','createdAt'])
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() > 0
+                    && request.resource.data.message.size() <= 300
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 40
+                    && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if request.auth != null
+                    && request.auth.token.email == 'pingtianlukong@gmail.com';
+    }
+
+    // それ以外はすべて拒否
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

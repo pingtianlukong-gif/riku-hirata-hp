@@ -9,3 +9,6 @@ apikey.txt
 .firebase/
 .agents/
 skills-lock.json
+
+# 実行ログ
+weekly_update.log
